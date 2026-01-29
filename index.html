@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>西暦 ⇔ 和暦 変換</title>
+
+<!-- M3Dialog の読み込み（公式 CDN） -->
+<script src="https://hc0t48ah6n.github.io/modal/modal.js" crossorigin="anonymous"></script>
+
+<style>
+  body { font-family: system-ui, sans-serif; background: #f6f7fb; padding: 30px; }
+  .card { max-width: 420px; margin: auto; background: white; padding: 24px; border-radius: 14px; box-shadow: 0 10px 25px rgba(0,0,0,.08); }
+  h2 { text-align: center; margin-top: 0; }
+  label { display: block; margin-top: 14px; font-weight: bold; }
+  input, select, button { width: 100%; margin-top: 6px; padding: 10px; font-size: 16px; border-radius: 8px; border: 1px solid #ccc; }
+  button { margin-top: 14px; background: #6366f1; color: white; border: none; cursor: pointer; }
+  button:hover { background: #4f46e5; }
+  hr { margin: 20px 0; }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h2>西暦 ⇔ 和暦 変換</h2>
+
+  <!-- 西暦 → 和暦 -->
+  <label>西暦 → 和暦</label>
+  <input type="number" id="seireki" placeholder="西暦">
+  <button onclick="handleToWareki()">変換</button>
+
+  <hr>
+
+  <!-- 和暦 → 西暦 -->
+  <label>和暦 → 西暦</label>
+  <select id="era"></select>
+  <input type="number" id="warekiYear" placeholder="年">
+  <button onclick="handleToSeireki()">変換</button>
+</div>
+
+<script>
+const eras = [
+  { name:"令和", start:2019 },
+  { name:"平成", start:1989 },
+  { name:"昭和", start:1926 },
+  { name:"大正", start:1912 },
+  { name:"明治", start:1868 },
+  { name:"慶応", start:1865 },
+  { name:"元治", start:1864 },
+  { name:"文久", start:1861 },
+  { name:"万延", start:1860 },
+  { name:"安政", start:1854 },
+  { name:"嘉永", start:1848 },
+  { name:"弘化", start:1844 },
+  { name:"天保", start:1830 },
+  { name:"文政", start:1818 },
+  { name:"文化", start:1804 },
+  { name:"享和", start:1801 },
+  { name:"寛政", start:1789 },
+  { name:"天明", start:1781 },
+  { name:"安永", start:1772 },
+  { name:"明和", start:1764 },
+  { name:"宝暦", start:1751 },
+  { name:"寛延", start:1748 },
+  { name:"延享", start:1744 },
+  { name:"寛保", start:1741 },
+  { name:"元文", start:1736 },
+  { name:"享保", start:1716 },
+  { name:"正徳", start:1711 },
+  { name:"宝永", start:1704 },
+  { name:"元禄", start:1688 },
+  { name:"貞享", start:1684 },
+  { name:"天和", start:1681 },
+  { name:"延宝", start:1673 },
+  { name:"寛文", start:1661 },
+  { name:"万治", start:1658 },
+  { name:"明暦", start:1655 },
+  { name:"承応", start:1652 },
+  { name:"慶安", start:1648 },
+  { name:"正保", start:1644 },
+  { name:"寛永", start:1624 },
+  { name:"元和", start:1615 },
+  { name:"慶長", start:1596 }
+];
+
+// プルダウン生成
+const eraSelect = document.getElementById("era");
+eras.forEach(e => {
+  const opt = document.createElement("option");
+  opt.value = e.start;
+  opt.textContent = e.name;
+  eraSelect.appendChild(opt);
+});
+
+// 西暦 → 和暦 を Async/Await で表示
+async function handleToWareki() {
+  const y = Number(document.getElementById("seireki").value);
+  const era = eras.find(e => y >= e.start);
+
+  if (!y || !era) {
+    await M3Dialog.show({ title:"エラー", message:"対応外の年です" });
+    return;
+  }
+
+  const result = `${era.name}${y - era.start + 1}年`;
+  await M3Dialog.show({
+    title: "変換結果",
+    message: `${y}年 → ${result}`,
+    yesText: "OK"
+  });
+}
+
+// 和暦 → 西暦 を Async/Await で表示
+async function handleToSeireki() {
+  const start = Number(eraSelect.value);
+  const y = Number(document.getElementById("warekiYear").value);
+  const eraName = eraSelect.options[eraSelect.selectedIndex].text;
+
+  if (!y || y < 1) {
+    await M3Dialog.show({ title:"エラー", message:"年を正しく入力してください" });
+    return;
+  }
+
+  const result = start + y - 1;
+  await M3Dialog.show({
+    title: "変換結果",
+    message: `${eraName}${y}年 → ${result}年`,
+    yesText: "OK"
+  });
+}
+</script>
+
+</body>
+</html>
